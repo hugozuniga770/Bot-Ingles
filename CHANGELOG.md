@@ -1,5 +1,23 @@
 # Changelog
 
+## v21.21 — TOEIC Bridge: su test se llama "Quiz" (tests de lección 65 % → 100 %)
+En TOEIC Bridge los tests de lección se llaman **"TOEIC Bridge Quiz"**, no "Test". El bot reconocía un test por las
+palabras Test/Prueba/Examen/Review, así que **no trataba el Quiz como test**. Visto en ED real el 08/12 en las cuentas
+Zoee, Rodrigo y Thiago: Realización 100 % pero **Promedio de tests 65 %, idéntico en las tres**.
+- **Causa:** al no reconocerlo como test, `inTest()` daba falso y cada pregunta se contestaba por la vía genérica, que
+  usa el **mapa global por texto de pregunta** (`ed:answers:v1`). Como todas las preguntas se llaman "1.", "2.", ese
+  mapa **choca entre TODOS los tests del curso** (la respuesta de un test pisa la de otro) → las mismas respuestas
+  equivocadas en todas las cuentas. Además, las preguntas de audio caían en `media`/atajo del catálogo (clic al azar)
+  y se saltaban. La cosecha SÍ capturaba bien las respuestas (ED las muestra en la revisión); no se aplicaban por la vía correcta.
+- **Arreglo (`core/config.js`):** `RE_TEST_STEP` y `RE_TEST_ITEM` ahora reconocen **"Quiz"** (y admiten texto antes de la
+  palabra clave, p. ej. "TOEIC Bridge Quiz"). Con eso `inTest()` es verdadero → el quiz entra por la vía de **cosecha +
+  replay por-test** (clave única `lección||paso` + número de pregunta), que NO colisiona entre tests, y las de audio ya
+  se contestan (el replay espera a que carguen las opciones). Sin falsos positivos: la regex solo se compara contra PASOS.
+- **Probado en ED real:** cuenta de Rodrigo, quiz U4·L1 (estaba en 0–80 %) → **100 %**, las 5 contestadas incluida la de
+  audio, usando el banco por-test y NO el mapa global en conflicto. Las cuentas afectadas se autocorrigen en su próxima
+  corrida (ya no leen el mapa global para los tests). Nota: esta versión no agrega fixture de regresión nueva (se validó en vivo).
+- Los Unit Tests de TOEIC siguen sin tocarse (se saltan): son parte del examen de certificación.
+
 ## v21.20 — test de TOEIC "Question-Response": cada pregunta su respuesta (40 % → 100 %)
 Tablero: Admin, Nini y Carlitos (TOEIC 2) quedaban con el test de **U2 L4 "Preparing for Part 2: Question-Response"
 en 40 %**, siempre en el mismo lugar. Lo vi en ED real el 16/11: ese test tiene 5 preguntas de audio y **las cinco se

@@ -1,5 +1,5 @@
 /* =====================================================================
-   ED-Autopilot v21.20  —  ARCHIVO GENERADO, NO LO EDITES A MANO
+   ED-Autopilot v21.21  —  ARCHIVO GENERADO, NO LO EDITES A MANO
    ---------------------------------------------------------------------
    Fuente: src/ del repo github.com/hugozuniga770/Bot-Ingles  →  node build.js
    Pégalo en la consola (F12) de English Discoveries y luego: __ed.auto()
@@ -17,7 +17,7 @@
   //  EXPONE:     V
   // =====================================================================
 
-  const V = '21.20';   // ← ÚNICO lugar donde se cambia la versión
+  const V = '21.21';   // ← ÚNICO lugar donde se cambia la versión
 
   // NUEVO v21.7 — dentro de un MARCO (iframe) NO corre el bot completo. En la nube se inyectaba en todos los
   // marcos y llegaba a haber varios bots a la vez (corrida de Nelson, 01/11). En un marco solo se atiende el aviso
@@ -104,12 +104,16 @@
   // AJUSTADA v20.1 (fix de v18.12 que estaba en v19.8): "no ha respondido" — antes decía "no ha responder"
   const RE_SUBMIT_POPUP = /(haven'?t answered|submit the test|no ha respond(?:ido|er)|no respondiste|enviar la prueba)/i;
   // RECUPERADAS de v17 (v20.1): ítems de los desplegables y botón para repetir un test
-  const RE_TEST_ITEM = /^\d+\.\s*(Test|Prueba|Examen|Let'?s review|Review|Repasemos|Repaso|Repase)\b/i;
+  // AJUSTADA v21.21 — TOEIC Bridge llama a su test "TOEIC Bridge Quiz" (no "Test"). Antes no lo reconocía como test:
+  // contestaba cada pregunta con el mapa global por texto (ed:answers:v1), y como todas se llaman "1.", "2." ese mapa
+  // chocaba entre TODOS los tests del curso → respuestas equivocadas iguales en todas las cuentas (promedio ~65 %).
+  // Ahora "Quiz" cuenta como test, y además se admite texto antes de la palabra clave (p. ej. "TOEIC Bridge Quiz").
+  const RE_TEST_ITEM = /^\d+\.\s*(?:.*\b)?(Test|Prueba|Examen|Quiz|Let'?s review|Review|Repasemos|Repaso|Repase)\b/i;
   const RE_ST_DONE = /(Completed|Completad[oa]|Terminad[oa]|\b100\s*%)\s*$/i;   // "100 %" es NUEVO (sin confirmar en ED)
   const RE_RETAKE = /^(Retake( Test)?|Try again|Start again|Start Test|Reintentar|Volver a (intentar|hacer)|Comenzar prueba)$/i;
   const RE_DONE = /(Completed|Completad[oa]|Terminad[oa]|Finalizad[oa])/i;
   // NUEVO (de v17): etiqueta de step que corresponde a un test
-  const RE_TEST_STEP = /^(?:Step|Paso)\s*\d+\s*:\s*(Test|Prueba|Examen|Let'?s review|Review|Repasemos|Repaso|Repase)\s*$/i;
+  const RE_TEST_STEP = /^(?:Step|Paso)\s*\d+\s*:\s*(?:.*\b)?(Test|Prueba|Examen|Quiz|Let'?s review|Review|Repasemos|Repaso|Repase)\s*$/i;
 
   const RE_TAB_CORRECT = /^\W*(correct\s*answers?|respuestas?\s*correctas?)(\s*\(?\d+\)?)?\W*$/i;
   const RE_TAB_YOURS = /^\W*(your\s*answers?|(tus?|su|mis)\s*respuestas?)(\s*\(?\d+\)?)?\W*$/i;
