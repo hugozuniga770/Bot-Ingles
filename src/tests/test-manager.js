@@ -30,7 +30,33 @@ class TestManager {
   // NUEVA: ¿ya hay respuestas cosechadas de este test?
   static hasAnswers(key) {
     const a2 = StorageManager.getAns2()[key];
-    return StorageManager.getKnown().includes(key) || !!(a2 && Object.keys(a2).length);
+    if (StorageManager.getKnown().includes(key) || !!(a2 && Object.keys(a2).length)) return true;
+    // NUEVO v21.22: lo cosechado con la clave vieja (sin unidad) también sirve, pero pasa por el candado del audio/foto
+    const b = this.baseKey(key);
+    return b !== key && Object.keys(StorageManager.getAns2()[b] || {}).length > 0;
+  }
+
+  // NUEVO v21.22 — clave sin la unidad del final (cosechas de antes de v21.22 y del banco viejo).
+  static baseKey(key) { return String(key || '').replace(/\|\|U\d+$/, ''); }
+  // NUEVO v21.22 — lo cosechado de este test: primero con la clave nueva (con unidad); si no hay nada, con la vieja.
+  // Lo de la clave vieja puede ser de OTRA unidad (TOEIC Bridge): por eso se marca `vieja` y cada respuesta pasa por
+  // el candado (mediaChoca): si su audio/foto no tiene nada que ver con el de la pregunta de ahora, no se usa.
+  // Se mezclan pregunta por pregunta (lo nuevo manda): así una cosecha a medias de antes de v21.22 no se pierde.
+  static ansDe(key) {
+    const a2 = StorageManager.getAns2(), m = a2[key] || {}, b = this.baseKey(key);
+    const v = (b !== key && a2[b]) || {};
+    const vieja = Object.keys(v).some(i => !(i in m));
+    return { todas: vieja ? Object.assign({}, v, m) : m, vieja };
+  }
+  // NUEVO v21.22 — ¿el audio/foto cosechado y el de ahora son de preguntas DISTINTAS? Los dos conocidos y ninguno
+  // contiene al otro. (No basta "sin nada en común": en TOEIC Bridge varias preguntas comparten el audio de
+  // instrucciones, p. ej. b2loayt102.mp3, y cambian la foto y el audio propios. Si uno contiene al otro es la misma
+  // pregunta con algo que todavía no cargó.)
+  static mediaChoca(a, b) {
+    if (!a || !b) return false;
+    const sa = new Set(String(a).split('|').filter(Boolean)), sb = new Set(String(b).split('|').filter(Boolean));
+    if (!sa.size || !sb.size) return false;
+    return ![...sa].every(x => sb.has(x)) && ![...sb].every(x => sa.has(x));
   }
 
   static findTab(re) {
@@ -231,7 +257,8 @@ class TestManager {
       // AJUSTADA v21.20 — el mapa global por TEXTO de pregunta (ed:answers:v1) ya no guarda textos AMBIGUOS: si en este
       // test la misma pregunta ("Listen") tiene respuestas distintas en otra pantalla, guardar una sola pisaba las demás
       // (TOEIC 2 · U2 L4: quedaba "Listen" → B y el replay ponía B en las 5 → 40 %). La respuesta por pantalla sí se guarda.
-      const otras = [...Object.entries(ans2[key]).filter(([i]) => +i !== idx).flatMap(([, e]) => (e && e.mcq) || [])];
+      // AJUSTADA v21.22: también lo cosechado con la clave vieja (sin unidad) cuenta para ver si el texto es ambiguo
+      const otras = [...Object.entries(this.ansDe(key).todas).filter(([i]) => +i !== idx).flatMap(([, e]) => (e && e.mcq) || [])];
       for (const m of items) {
         if (!(m.q && m.a.length)) continue;
         saved++;
@@ -375,13 +402,19 @@ class TestManager {
       PracticeSolver.isSequenceScreen() || PracticeSolver.isLegacyDDL() || PracticeSolver.isLegacyMCQ(), 4000, 250);
     const c = NavigationManager.counter();
     const idx = c ? c.i : 1;
-    const scr = (StorageManager.getAns2()[key] || {})[idx] || {};
+    // AJUSTADA v21.22: ansDe() (clave con unidad; si no hay, la vieja) + candado: lo de esta pantalla no se usa si su
+    // audio/foto es de otra pregunta (otra unidad del TOEIC Bridge). La pregunta igual se contesta (no queda en blanco)
+    // y el review vuelve a cosechar lo bueno con la clave nueva.
+    const { todas: todasTest, vieja } = this.ansDe(key);
+    let scr = todasTest[idx] || {};
     const out = { did: 'test_replay', idx: c && c.s };
+    if (scr.media && vieja && !mediaSig()) await waitFor(() => mediaSig(), 3000, 250);
+    if (scr.media && this.mediaChoca(scr.media, mediaSig())) { log('🔒 Lo cosechado de la pregunta', idx, 'es de otro audio/foto (otra unidad): no se usa'); out.candado = true; scr = {}; }
     if (qv('label.prMCQ__answerLabel')) {
       // AJUSTADA v21.20: se pasa TODO lo cosechado del test + la huella del audio de esta pregunta (ver MCQSolver.respuestaDelTest).
       // Si lo cosechado trae audio, se espera un momento a que cargue el de ESTA pregunta (al pasar de pregunta el
       // reproductor tarda en cambiar): primero el que se cosechó en esta pantalla; si no llega, cualquiera.
-      const todas = StorageManager.getAns2()[key] || {};
+      const todas = todasTest;
       if (Object.values(todas).some(e => e && e.media)) {
         const esperado = scr.media || null;
         if (!(esperado && await waitFor(() => mediaSig() === esperado, 3000, 250))) await waitFor(() => mediaSig(), 1500, 250);

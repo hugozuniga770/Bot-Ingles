@@ -822,7 +822,27 @@ const FIX = {
   toeicListenMovida: { html: LISTEN_HTML(1, false, 3), ls: LISTEN_LS(true), verificar: LISTEN_ELEGIDA },
   // review 4/5 con "Correct Answer": guarda la respuesta + el audio por pantalla y QUITA "Listen" del mapa global
   toeicListenCosecha: { html: LISTEN_HTML(4, true), ls: LISTEN_LS(false, 3),
-    verificar: w => { const a = JSON.parse(w.localStorage.getItem('ed:testAns:v2'))[LISTEN_KEY][4]; return JSON.stringify(a) + ' · global=' + (JSON.parse(w.localStorage.getItem('ed:answers:v1') || '{}').Listen || 'no'); } },
+    verificar: w => { const t = JSON.parse(w.localStorage.getItem('ed:testAns:v2')); const a = (t[LISTEN_KEY + '||U2'] || t[LISTEN_KEY])[4]; return JSON.stringify(a) + ' · global=' + (JSON.parse(w.localStorage.getItem('ed:answers:v1') || '{}').Listen || 'no'); } },
+  // v21.22 — TOEIC Bridge: las 8 unidades repiten nombres de lección y step. La clave vieja (lección||step) mezclaba
+  // las unidades: el banco tenía lo de OTRA unidad (otros audios) y el bot lo ponía aquí (Rodrigo, 08/12/2026).
+  // Unidad 1, pregunta 1/5 (audio b3teakt01, correcta A); lo guardado es de otra unidad (audios b2loay0N, todo C).
+  // La v21.21 pone C; ahora el candado lo descarta (audio sin nada en común) y contesta sin usarlo (el review cosecha lo bueno).
+  bridgeOtraUnidad: { html: LISTEN_HTML(1, false).replace('Unit 2: Entertainment', 'Unit 1: Getting Started'),
+    ls: { 'ed:testKnown:v1': JSON.stringify([LISTEN_KEY]), 'ed:answers:v1': JSON.stringify({ Listen: 'C' }),
+      'ed:testAns:v2': JSON.stringify({ [LISTEN_KEY]: Object.fromEntries([1, 2, 3, 4, 5].map(k => [k, { mcq: [{ q: 'Listen', a: ['C'] }], media: `b2loay0${k}.mp3` }])) }) },
+    verificar: LISTEN_ELEGIDA },
+  // Igual, pero con un audio de instrucciones COMPARTIDO por todas las unidades (b2xxxt102.mp3 en TOEIC Bridge):
+  // tienen algo en común y aun así son preguntas distintas (ninguna contiene a la otra) → candado.
+  bridgeAudioCompartido: { html: LISTEN_HTML(1, false).replace('Unit 2: Entertainment', 'Unit 1: Getting Started') + '<audio src="https://x/media/instrucciones.mp3"></audio>',
+    ls: { 'ed:testKnown:v1': JSON.stringify([LISTEN_KEY]), 'ed:answers:v1': JSON.stringify({ Listen: 'C' }),
+      'ed:testAns:v2': JSON.stringify({ [LISTEN_KEY]: Object.fromEntries([1, 2, 3, 4, 5].map(k => [k, { mcq: [{ q: 'Listen', a: ['C'] }], media: `b2loay0${k}.mp3|instrucciones.mp3` }])) }) },
+    verificar: LISTEN_ELEGIDA },
+  // Unidad 2, pregunta 2/5 (correcta C): con la clave NUEVA (||U2) ya cosechada, manda esa aunque la vieja diga B.
+  bridgeClaveNueva: { html: LISTEN_HTML(2, false),
+    ls: { 'ed:testKnown:v1': JSON.stringify([LISTEN_KEY]), 'ed:answers:v1': JSON.stringify({ Listen: 'B' }),
+      'ed:testAns:v2': JSON.stringify({ [LISTEN_KEY]: Object.fromEntries([1, 2, 3, 4, 5].map(k => [k, { mcq: [{ q: 'Listen', a: ['B'] }], media: `b2loay0${k}.mp3` }])),
+        [LISTEN_KEY + '||U2']: Object.fromEntries(LISTEN_OK.map((a, k) => [k + 1, { mcq: [{ q: 'Listen', a: [a] }], media: `b3teakt0${k + 1}.mp3` }])) }) },
+    verificar: LISTEN_ELEGIDA },
   scoreGiveUp: { html: NAV.replace('STEP', 'Step 4: Test') + `<div class="TestResults">Your score 40%</div><a class="learning__testReviewLink">Review</a>`, steps: 4 },
 };
 const LS_REPLAY = { 'ed:testKnown:v1': JSON.stringify(['Lesson 1||Step 4: Test']),

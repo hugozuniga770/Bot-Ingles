@@ -265,7 +265,7 @@
   },
   "testRendido": {
     "kind": "test_start",
-    "r": "{\"did\":\"test_rendido_no_repito\",\"key\":\"Lesson 3: Present Simple: Review||Step 3: Test\"}",
+    "r": "{\"did\":\"test_rendido_no_repito\",\"key\":\"Lesson 3: Present Simple: Review||Step 3: Test||U14\"}",
     "trace": "click tasksBtnext learning__nextItemLink:Next",
     "ls": null
   },
@@ -277,7 +277,7 @@
   },
   "completarAlterna": {
     "kind": "test_start",
-    "r": "{\"did\":\"test_ya_terminado\",\"key\":\"Lesson 5: Friends||Step 3: Test\",\"pct\":null,\"avance\":\"home\"}",
+    "r": "{\"did\":\"test_ya_terminado\",\"key\":\"Lesson 5: Friends||Step 3: Test||U12\",\"pct\":null,\"avance\":\"home\"}",
     "trace": "click tasksBtnext learning__nextItemLink:Next | click learning__dropDownListTitleW learning__dropDownListTitleW--lessons:Lesson 3: Drama | click learning__dropDownList_item:4. FamilyIn Pro | click tasksBtnext learning__nextItemLink:Next | click learning__dropDownListTitleW learning__dropDownListTitleW--lessons:Lesson 4: Famil | click learning__dropDownList_item:5. FriendsCompl | click tasksBtnext learning__nextItemLink:Next | click learning__dropDownListTitleW learning__dropDownListTitleW--steps:Step 3: Test | click learning__dropDownListTitleW learning__dropDownListTitleW--lessons:Lesson 5: Frien | click learning__dropDownList_item:3. DramaIn Prog | click learning__dropDownListTitleW learning__dropDownListTitleW--steps:Step 3: Test | click tasksBtnext learning__nextItemLink:Next | click learning__dropDownListTitleW learning__dropDownListTitleW--lessons:Lesson 3: Drama | click learning__dropDownList_item:4. FamilyIn Pro | click tasksBtnext learning__nextItemLink:Next | click learning__dropDownListTitleW learning__dropDownListTitleW--lessons:Lesson 4: Famil | click learning__dropDownList_item:5. FriendsCompl | click tasksBtnext learning__nextItemLink:Next | click A:Home | click tasksBtnext learning__nextItemLink:Next | click A:Home | click tasksBtnext learning__nextItemLink:Next | click A:Home | click tasksBtnext learning__nextItemLink:Next | click A:Home | click tasksBtnext learning__nextItemLink:Next | click A:Home | click tasksBtnext learning__nextItemLink:Next | click A:Home | click learning__dropDownListTitleW learning__dropDownListTitleW--steps:Step 3: Test | click learning__dropDownListTitleW learning__dropDownListTitleW--lessons:Lesson 5: Frien | click learning__dropDownList_item:3. DramaIn Prog | click learning__dropDownListTitleW learning__dropDownListTitleW--steps:Step 3: Test | click tasksBtnext learning__nextItemLink:Next | click learning__dropDownListTitleW learning__dropDownListTitleW--lessons:Lesson 3: Drama | click learning__dropDownList_item:4. FamilyIn Pro | click tasksBtnext learning__nextItemLink:Next | click learning__dropDownListTitleW learning__dropDownListTitleW--lessons:Lesson 4: Famil | click learning__dropDownList_item:5. FriendsCompl | click tasksBtnext learning__nextItemLink:Next | click A:Home | click tasksBtnext learning__nextItemLink:Next | click A:Home | click tasksBtnext learning__nextItemLink:Next | click A:Home | click tasksBtnext learning__nextItemLink:Next | click A:Home",
     "ls": null
   },
@@ -502,7 +502,7 @@
   },
   "testYaHechoAvanza": {
     "kind": "test_start",
-    "r": "{\"did\":\"test_ya_terminado\",\"key\":\"Lesson 2: Grumble's Department Store||Step 3: Test\",\"pct\":null,\"avance\":\"lección 3\"}",
+    "r": "{\"did\":\"test_ya_terminado\",\"key\":\"Lesson 2: Grumble's Department Store||Step 3: Test||U8\",\"pct\":null,\"avance\":\"lección 3\"}",
     "trace": "click tasksBtnext learning__nextItemLink:Next | click learning__dropDownListTitleW learning__dropDownListTitleW--lessons:Lesson 2: Grumb | click learning__dropDownList_item:3. Don't Do Tha",
     "ls": null
   },
@@ -623,7 +623,7 @@
   },
   "finDeUnidadTestHecho": {
     "kind": "test_start",
-    "r": "{\"did\":\"test_ya_terminado\",\"key\":\"Lesson 5: Friends||Step 3: Test\",\"pct\":null,\"avance\":\"home\"}",
+    "r": "{\"did\":\"test_ya_terminado\",\"key\":\"Lesson 5: Friends||Step 3: Test||U12\",\"pct\":null,\"avance\":\"home\"}",
     "trace": "click tasksBtnext learning__nextItemLink:Next | click A:Home | click tasksBtnext learning__nextItemLink:Next | click A:Home | click tasksBtnext learning__nextItemLink:Next | click A:Home",
     "ls": null,
     "v": {
@@ -713,7 +713,7 @@
   },
   "explorarSaltaTest": {
     "kind": "test_start",
-    "r": "{\"did\":\"explorar_salta_test\",\"key\":\"Lesson 3: Drama||Step 3: Test\"}",
+    "r": "{\"did\":\"explorar_salta_test\",\"key\":\"Lesson 3: Drama||Step 3: Test||U12\"}",
     "trace": "click tasksBtnext learning__nextItemLink:Next | click learning__dropDownListTitleW learning__dropDownListTitleW--lessons:Lesson 3: Drama | click learning__dropDownList_item:4. FamilyIn Pro",
     "ls": null
   },
@@ -816,7 +816,7 @@
   },
   "toeicListenMovida": {
     "kind": "test_question",
-    "r": "{\"did\":\"test_replay\",\"idx\":\"1/5\",\"mcq\":{\"did\":\"mcq_solved\",\"marked\":1,\"fromKnown\":1,\"como\":\"audio\"}}",
+    "r": "{\"did\":\"test_replay\",\"idx\":\"1/5\",\"candado\":true,\"mcq\":{\"did\":\"mcq_solved\",\"marked\":1,\"fromKnown\":1,\"como\":\"audio\"}}",
     "trace": "click prMCQ__answerLabel:B | click tasksBtnext learning__pnItemLink learning__nextItemLink:",
     "ls": "{\"Lesson 4: Preparing for Part 2: Question-Response||Step 3: Test\":{\"1\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"A\"]}],\"media\":\"b3teakt01.mp3\"},\"2\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}],\"media\":\"b3teakt02.mp3\"},\"3\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"B\"]}],\"media\":\"b3teakt03.mp3\"},\"4\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"A\"]}],\"media\":\"b3teakt04.mp3\"},\"5\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"B\"]}],\"media\":\"b3teakt05.mp3\"}}}",
     "v": "B · global=B"
@@ -825,8 +825,29 @@
     "kind": "test_review",
     "r": "{\"harvested\":true,\"idx\":4,\"saved\":1}",
     "trace": "click A:Correct Answer | click tasksBtnext learning__pnItemLink learning__nextItemLink:",
-    "ls": "{\"Lesson 4: Preparing for Part 2: Question-Response||Step 3: Test\":{\"1\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"A\"]}]},\"2\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}]},\"3\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"B\"]}]},\"4\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"A\"]}],\"media\":\"b3teakt04.mp3\"}}}",
+    "ls": "{\"Lesson 4: Preparing for Part 2: Question-Response||Step 3: Test\":{\"1\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"A\"]}]},\"2\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}]},\"3\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"B\"]}]}},\"Lesson 4: Preparing for Part 2: Question-Response||Step 3: Test||U2\":{\"4\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"A\"]}],\"media\":\"b3teakt04.mp3\"}}}",
     "v": "{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"A\"]}],\"media\":\"b3teakt04.mp3\"} · global=no"
+  },
+  "bridgeOtraUnidad": {
+    "kind": "test_question",
+    "r": "{\"did\":\"test_replay\",\"idx\":\"1/5\",\"candado\":true,\"mcq\":{\"did\":\"mcq_solved\",\"marked\":1,\"fromKnown\":0,\"como\":\"candado\"}}",
+    "trace": "click layout__radio: | click tasksBtnext learning__pnItemLink learning__nextItemLink:",
+    "ls": "{\"Lesson 4: Preparing for Part 2: Question-Response||Step 3: Test\":{\"1\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}],\"media\":\"b2loay01.mp3\"},\"2\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}],\"media\":\"b2loay02.mp3\"},\"3\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}],\"media\":\"b2loay03.mp3\"},\"4\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}],\"media\":\"b2loay04.mp3\"},\"5\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}],\"media\":\"b2loay05.mp3\"}}}",
+    "v": "A · global=C"
+  },
+  "bridgeAudioCompartido": {
+    "kind": "test_question",
+    "r": "{\"did\":\"test_replay\",\"idx\":\"1/5\",\"candado\":true,\"mcq\":{\"did\":\"mcq_solved\",\"marked\":1,\"fromKnown\":0,\"como\":\"candado\"}}",
+    "trace": "click layout__radio: | click tasksBtnext learning__pnItemLink learning__nextItemLink:",
+    "ls": "{\"Lesson 4: Preparing for Part 2: Question-Response||Step 3: Test\":{\"1\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}],\"media\":\"b2loay01.mp3|instrucciones.mp3\"},\"2\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}],\"media\":\"b2loay02.mp3|instrucciones.mp3\"},\"3\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}],\"media\":\"b2loay03.mp3|instrucciones.mp3\"},\"4\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}],\"media\":\"b2loay04.mp3|instrucciones.mp3\"},\"5\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}],\"media\":\"b2loay05.mp3|instrucciones.mp3\"}}}",
+    "v": "A · global=C"
+  },
+  "bridgeClaveNueva": {
+    "kind": "test_question",
+    "r": "{\"did\":\"test_replay\",\"idx\":\"2/5\",\"mcq\":{\"did\":\"mcq_solved\",\"marked\":1,\"fromKnown\":1,\"como\":\"pantalla\"}}",
+    "trace": "click prMCQ__answerLabel:C | click tasksBtnext learning__pnItemLink learning__nextItemLink:",
+    "ls": "{\"Lesson 4: Preparing for Part 2: Question-Response||Step 3: Test\":{\"1\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"B\"]}],\"media\":\"b2loay01.mp3\"},\"2\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"B\"]}],\"media\":\"b2loay02.mp3\"},\"3\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"B\"]}],\"media\":\"b2loay03.mp3\"},\"4\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"B\"]}],\"media\":\"b2loay04.mp3\"},\"5\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"B\"]}],\"media\":\"b2loay05.mp3\"}},\"Lesson 4: Preparing for Part 2: Question-Response||Step 3: Test||U2\":{\"1\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"A\"]}],\"media\":\"b3teakt01.mp3\"},\"2\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"C\"]}],\"media\":\"b3teakt02.mp3\"},\"3\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"B\"]}],\"media\":\"b3teakt03.mp3\"},\"4\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"A\"]}],\"media\":\"b3teakt04.mp3\"},\"5\":{\"mcq\":[{\"q\":\"Listen\",\"a\":[\"B\"]}],\"media\":\"b3teakt05.mp3\"}}}",
+    "v": "C · global=B"
   },
   "scoreGiveUp": {
     "kind": "test_score",

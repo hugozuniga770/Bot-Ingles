@@ -70,7 +70,8 @@ class DropdownNav {
   // ¿Este step del desplegable está pendiente? (los tests con puntaje < 100 cuentan como pendientes)
   static stepPending(lessonLbl, itemText) {
     const n = (itemText.match(/^(\d+)/) || [])[1];
-    const key = lessonLbl + '||Step ' + n + ': ' + this.stepItemName(itemText);
+    // AJUSTADA v21.22: la misma clave que NavigationManager.testKey() (con la unidad)
+    const key = NavigationManager.keyFor(lessonLbl, 'Step ' + n + ': ' + this.stepItemName(itemText));
     if (RE_TEST_ITEM.test(itemText)) {
       const sc = StorageManager.getScores()[key];
       if (sc === 100) return false;
@@ -99,7 +100,10 @@ class DropdownNav {
     const ls = this.items('lessons').filter(x => /^\d+\s*\./.test(x.t));
     // AJUSTADA v21.10 — 2.ª corrida de Jose (unidad 12, 40 min): un 97 % de "Lesson 3: Present Simple: Review" (unidad
     // 14) mandaba a "3. Drama" (unidad 12, ya completa) porque solo se comparaba el NÚMERO. Ahora número Y nombre.
-    const mismaLeccion = (k, x) => lessonNum(k) === (x.t.match(/^(\d+)/) || [])[1] &&
+    // AJUSTADA v21.22: si la clave trae unidad (||U4) y no es la unidad de ahora, no es esta lección (TOEIC Bridge repite nombres)
+    const uAhora = NavigationManager.unitNum();
+    const otraUnidad = k => { const m = String(k).match(/\|\|U(\d+)$/); return !!(m && uAhora && +m[1] !== uAhora); };
+    const mismaLeccion = (k, x) => !otraUnidad(k) && lessonNum(k) === (x.t.match(/^(\d+)/) || [])[1] &&
       norm(k.split('||')[0].replace(/^(?:Lesson|Lecci[oó]n)\s*\d+\s*:\s*/i, '')) === norm(this.stepItemName(x.t));
     const target = ls.find(x => !x.cur && !RE_ST_DONE.test(x.t)) ||
       ls.find(x => !x.cur && Object.entries(StorageManager.getScores()).some(([k, v]) => v < 100 && mismaLeccion(k, x)));

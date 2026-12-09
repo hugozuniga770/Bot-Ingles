@@ -1,5 +1,34 @@
 # Changelog
 
+## v21.22 — TOEIC Bridge: cada unidad con sus respuestas + nunca más dar vueltas sin fin
+Hugo (08/12): "revisa las otras como la de Rodrigo, literal no avanza" y "lo que importa es que los dejen 100 a los
+test". Con la v21.21 las cuentas del TOEIC Bridge (Rodrigo, Zoe, Thiago) seguían con **los mismos quizzes bajos y el
+mismo puntaje en todas**, y el bot volvía a la Unidad 1 una y otra vez.
+- **Causa (vista en ED real y en el banco de la corrida #117):** la clave de un test era `lección||paso`, sin la unidad.
+  En TOEIC Bridge **las 8 unidades repiten los mismos nombres** ("Lesson 2: Listening: Parts 1 and 2 · Step 3: TOEIC
+  Bridge Quiz"), así que los 8 quizzes compartían UNA clave: el banco guardaba las respuestas de una unidad (audios
+  `b2loay…`) y el bot las ponía en otra (la unidad 1 usa `b2loau…`) → mismas respuestas equivocadas en todas las cuentas.
+  Y como esos quizzes nunca llegaban a 100, la verificación final reseteaba las unidades y rehacía TODO el curso.
+- **Arreglo 1 (`core/navigation.js`, `core/dropdowns.js`):** la clave lleva la unidad al final: `lección||paso||U4`
+  (`NavigationManager.keyFor`, la usan `testKey()` y el desplegable). Sin unidad legible, la clave de siempre.
+- **Arreglo 2 — candado del audio/foto (`tests/test-manager.js`, `exercises/mcq.js`, `exercises/dnd.js`):** lo
+  cosechado antes (clave vieja, banco viejo) se sigue usando, pero cada respuesta se compara con la huella del
+  audio/foto de la pregunta de ahora (`mediaSig`). Si son de preguntas distintas (ninguna contiene a la otra), **no se
+  usa** — tampoco el mapa global por texto — la pregunta se contesta igual (nunca en blanco) y el review cosecha lo bueno
+  con la clave nueva. Así las cuentas con el banco "envenenado" se curan solas en el primer intento.
+- **Arreglo 3 — anti-vueltas (`core/sweep.js`):** un test que quedó < 100 después de sus reintentos se marca para TODA
+  la corrida (`Corrida`); la verificación final y el barrido de tests solo vuelven por los tests < 100 que NO se
+  rindieron ya, con tope de 2 vueltas. Si todo lo que queda ya se intentó, la corrida TERMINA (no se traba).
+- **Pruebas:** 4 pantallas nuevas con el HTML real del test de audio (`bridgeOtraUnidad`, `bridgeAudioCompartido`,
+  `bridgeClaveNueva` + `toeicListenCosecha` ajustada): la v21.21 pone la respuesta de la otra unidad ("texto") y la
+  v21.22 la descarta ("candado") o usa la de su unidad. Las demás pantallas: mismo comportamiento (solo cambia el texto
+  de la clave, que ahora termina en `||U<n>`).
+- **Probado en ED real (09/12/2026, cuenta de Rodrigo, con el banco "envenenado" de la corrida #117 sembrado):** los
+  **25 quizzes < 100** de las 8 unidades (20–80 %, dos en 0 %) quedaron **todos en 100 %**; "Average Test Score"
+  **68 % → 100 %**. En los de otra unidad el candado descartó lo viejo (1.er intento), cosechó con `||U<n>` y el
+  reintento dio 100. Al final el barrido terminó solo ("BARRIDO COMPLETO", sin volver a la Unidad 1).
+- Los Unit Tests de TOEIC siguen sin tocarse (Hugo: son parte del examen, sin permiso de la teacher).
+
 ## v21.21 — TOEIC Bridge: su test se llama "Quiz" (tests de lección 65 % → 100 %)
 En TOEIC Bridge los tests de lección se llaman **"TOEIC Bridge Quiz"**, no "Test". El bot reconocía un test por las
 palabras Test/Prueba/Examen/Review, así que **no trataba el Quiz como test**. Visto en ED real el 08/12 en las cuentas

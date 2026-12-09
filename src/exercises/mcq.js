@@ -29,13 +29,19 @@ class MCQSolver {
     if (!test || !test.todas) return r;
     const nq = norm(qText), items = [];
     for (const [i, e] of Object.entries(test.todas)) (e && e.mcq || []).forEach((m, p) => { if (m && m.a && m.a.length) items.push({ idx: +i, pos: p, q: m.q, a: m.a, media: e.media || '' }); });
-    const iguales = items.filter(x => norm(x.q) === nq);
-    r.ambigua = new Set(iguales.map(x => JSON.stringify(x.a))).size > 1;
     const sig = test.media || '';
+    // NUEVO v21.22 — CANDADO: lo cosechado con otro audio/foto que no tiene nada que ver con el de ahora es de OTRA
+    // pregunta (en TOEIC Bridge, de otra unidad con el mismo nombre de lección). No se usa, y tampoco el mapa global
+    // por texto (r.bloqueada): mejor contestar cualquiera y que el review coseche lo bueno que repetir lo de otra unidad.
+    const choca = x => TestManager.mediaChoca(x.media, sig);
+    const todasIguales = items.filter(x => norm(x.q) === nq);
+    const iguales = todasIguales.filter(x => !choca(x));
+    r.bloqueada = todasIguales.length > 0 && !iguales.length;
+    r.ambigua = new Set(iguales.map(x => JSON.stringify(x.a))).size > 1;
     const porMedia = sig ? iguales.filter(x => x.media === sig) : [];
     const hit = porMedia.find(x => x.pos === pos) || (porMedia.length === 1 ? porMedia[0] : null);
     if (hit) { r.a = hit.a; r.como = hit.idx === test.idx ? 'pantalla' : 'audio'; return r; }
-    const aqui = items.find(x => x.idx === test.idx && x.pos === pos && norm(x.q) === nq);
+    const aqui = iguales.find(x => x.idx === test.idx && x.pos === pos);
     // la misma pantalla vale si no se sabe el audio de ahora o el de la cosecha (cosechas viejas no lo guardaban)
     if (aqui && (!sig || !aqui.media || aqui.media === sig)) { r.a = aqui.a; r.como = 'pantalla'; return r; }
     if (!r.ambigua && iguales.length) { r.a = iguales[0].a; r.como = 'texto'; return r; }
@@ -100,9 +106,9 @@ class MCQSolver {
       // AJUSTADA v21.20: primero lo cosechado en ESTE test (ver respuestaDelTest); el mapa global por texto solo si el
       // texto de la pregunta no es ambiguo dentro del test. Sin datos del test → exactamente lo de antes.
       const dt = this.respuestaDelTest(test, qText, sets.indexOf(s));
-      let kv = dt.a ? (dt.a.length === 1 ? dt.a[0] : dt.a) : (dt.ambigua ? null : known[qText]);
-      if (dt.a) como.push(dt.como);
-      if (kv == null && fallback && !dt.ambigua) {
+      let kv = dt.a ? (dt.a.length === 1 ? dt.a[0] : dt.a) : ((dt.ambigua || dt.bloqueada) ? null : known[qText]);
+      if (dt.a) como.push(dt.como); else if (dt.bloqueada) como.push('candado');
+      if (kv == null && fallback && !dt.ambigua && !dt.bloqueada) {
         const hit = fallback.find(m => norm(m.q) === norm(qText)) || fallback[sets.indexOf(s)];
         if (hit && hit.a && hit.a.length) kv = hit.a.length === 1 ? hit.a[0] : hit.a;
       }

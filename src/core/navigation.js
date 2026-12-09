@@ -10,7 +10,18 @@
 class NavigationManager {
   static lessonLabel() { return txt(q('.learning__dropDownListTitleW--lessons')); }
   static stepLabel() { return txt(q('.learning__dropDownListTitleW--steps')); }
-  static testKey() { return this.lessonLabel() + '||' + this.stepLabel(); }
+  // AJUSTADA v21.22 — la clave de un test lleva la UNIDAD al final ("Lesson 2: ...||Step 3: TOEIC Bridge Quiz||U4").
+  // POR QUÉ: Rodrigo, Zoe y las demás cuentas del curso TOEIC Bridge quedaban en el MISMO puntaje bajo en los mismos
+  // quizzes. En ese curso las 8 unidades repiten los mismos nombres de lección y de step, así que la clave vieja
+  // (lección||step) juntaba los 8 quizzes en uno: el banco guardaba las respuestas de la unidad 4 y el bot las
+  // ponía en la unidad 1 (visto en ED real el 08/12/2026: el banco tenía audios b2loay… y la unidad 1 usa b2loau…).
+  // La unidad va AL FINAL para que split('||') siga dando [lección, step]. Sin unidad legible → la clave de siempre.
+  static unitNum() {
+    const t = txt(q('.learning__dropDownList_unitName')) || txt(q('.learning__dropDownList_CourseUnitInfo'));
+    return +((t.match(/Unit\s*(\d+)/i) || t.match(/(\d+)/) || [])[1] || 0);
+  }
+  static keyFor(lesson, step) { const u = this.unitNum(); return lesson + '||' + step + (u ? '||U' + u : ''); }
+  static testKey() { return this.keyFor(this.lessonLabel(), this.stepLabel()); }
 
   static counter() {
     const m = [...(document.body.innerText || '').matchAll(/(?<![:\d])(\d{1,2})\s*\/\s*(\d{1,2})(?![:\d])/g)];

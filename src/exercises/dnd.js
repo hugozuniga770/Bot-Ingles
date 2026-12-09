@@ -88,8 +88,9 @@ class DnDSolver {
     const quiere = mp => mp.flatMap(e => (e.texts && e.texts.length ? e.texts : [e.text])).filter(Boolean).map(norm);
     const hay = new Set(qa('.dnditem', m.bank).map(e => norm(txt(e))));
     const q0 = quiere(mapping);
+    // AJUSTADA v21.22: TestManager.ansDe() = clave con unidad, o la vieja si no hay
     if (!q0.length || q0.some(t => hay.has(t))) return null;
-    let todas = {}; try { todas = (StorageManager.getAns2() || {})[NavigationManager.testKey()] || {}; } catch (e) {}
+    let todas = {}; try { todas = TestManager.ansDe(NavigationManager.testKey()).todas || {}; } catch (e) {}
     for (const [idx, e] of Object.entries(todas)) {
       if (!e || !Array.isArray(e.dnd)) continue;
       const q = quiere(e.dnd);

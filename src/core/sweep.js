@@ -46,6 +46,10 @@ class TestSweep {
     if (!s.lessonsDone.includes(k)) s.lessonsDone.push(k);
     const ul = this.unitNum() + '|' + (+lessonNum(NavigationManager.lessonLabel()) || 0);   // NUEVO v21.8
     s.objHechos = s.objHechos || []; if (!s.objHechos.includes(ul)) s.objHechos.push(ul);
+    // NUEVO v21.22: un test RENDIDO (<100 tras reintentos) se marca para TODA la corrida (Corrida, no se resetea entre
+    // vueltas). Antes My Progress lo seguía viendo <100 y el bot volvía a la Unidad 1 y rehacía todo el curso sin fin
+    // (TOEIC Bridge: quizzes de audio que no llegan a 100). Así cada test se intenta como mucho una vez por corrida.
+    if (pct != null && pct < 100) Corrida.fallo('test100|' + ul);
     s.resultados.push({ unidad: this.unitNum(), leccion: NavigationManager.lessonLabel(), pct, nota });
     this.set(s);
     Tablero.test(pct);   // NUEVO v21.13
@@ -297,15 +301,21 @@ class TestSweep {
       { const r = await UnitTests.enHome(s, true); if (r) return r; }
       // NUEVO v21.17 — VERIFICACIÓN FINAL con My Progress: lo que cuenta es lo que ED marcó, no lo que el bot cree. Se
       // vuelve a leer el mapa UNA vez; si ED muestra unidades < 100 %, se recorren de nuevo (lo que ya falló 2 veces se salta)
-      if (!s.verificado && s.mapaHecho && CFG.verificarFinal !== false) {
+      // AJUSTADA v21.22: solo verifica/rehace si quedan tests <100 por los que NO se rindió ya en esta corrida. Sin esto,
+      // como siempre hay quizzes de audio <100, reseteaba unitsDone y rehacía TODO el curso una y otra vez → atascado.
+      const bajosM = conMapa ? ProgressMap.testsBajos(m) : [];
+      const quedaReal = !(bajosM.length && bajosM.every(o => Corrida.fallos('test100|' + o.unidad + '|' + o.leccion)));
+      if (!s.verificado && s.mapaHecho && CFG.verificarFinal !== false && quedaReal) {
         Object.assign(s, { verificado: true, mapaHecho: false, unitsDone: [] }); this.set(s);
         log('🔎 Verificación final: releo My Progress para ver qué marcó ED de verdad');
         return { did: 'verificar_my_progress' };
       }
-      if (!s.testsHechos && (conMapa ? ProgressMap.testsBajos(m).length > 0 || (s.widgets.avg != null && s.widgets.avg < 100) : s.widgets.avg != null && s.widgets.avg < 100)) {
-        // mapaHecho = false → se vuelve a leer My Progress (los puntajes pudieron cambiar) antes del barrido
-        Object.assign(s, { mode: 'tests', phase: 'home', unitsDone: [], lessonsDone: [], objHechos: [], testsHechos: true, mapaHecho: false }); this.set(s);
-        log('🧭 Unidades recorridas; promedio de tests', s.widgets.avg + '% → barrido de tests < 100');
+      // AJUSTADA v21.22: vuelve al barrido SOLO por los tests <100 que no se rindieron ya, y con tope duro de 2 vueltas
+      // (red de seguridad). Si todo lo que queda <100 ya se rindió, TERMINA aunque el promedio sea <100 (nunca se traba).
+      const bajosQuedan = conMapa ? ProgressMap.testsBajos(m).some(o => !Corrida.fallos('test100|' + o.unidad + '|' + o.leccion)) : (s.widgets.avg != null && s.widgets.avg < 100);
+      if (!s.testsHechos && (s.testsPases || 0) < 2 && bajosQuedan) {
+        Object.assign(s, { mode: 'tests', phase: 'home', unitsDone: [], lessonsDone: [], objHechos: [], testsHechos: true, mapaHecho: false, testsPases: (s.testsPases || 0) + 1 }); this.set(s);
+        log('🧭 Unidades recorridas; promedio de tests', s.widgets.avg + '% → barrido de tests < 100 (que no se rindieron)');
         return { did: 'completar_a_tests' };
       }
       { const r = await this.otroCurso(s); if (r) return r; }   // NUEVO v21.16: el siguiente curso del carrusel
@@ -462,7 +472,7 @@ class TestSweep {
       const homeUrl = s.homeUrl || location.href.split('#')[0] + '#/home';
       if (!s.mapaHecho) {
         const mapa = await ProgressMap.leer();
-        Object.assign(s, { mapaHecho: true, sinMapa: !mapa.unidades.length, objetivos: ProgressMap.testsBajos(mapa).filter(o => o.leccion > 0), objHechos: s.objHechos || [], phase: 'home', homeUrl, widgets: mapa.widgets.completion != null ? mapa.widgets : s.widgets });
+        Object.assign(s, { mapaHecho: true, sinMapa: !mapa.unidades.length, objetivos: ProgressMap.testsBajos(mapa).filter(o => o.leccion > 0 && !Corrida.fallos('test100|' + o.unidad + '|' + o.leccion)), objHechos: s.objHechos || [], phase: 'home', homeUrl, widgets: mapa.widgets.completion != null ? mapa.widgets : s.widgets });
         this.set(s);
         if (!mapa.unidades.length) Reporter.capture('my_progress_sin_unidades');
       }
